@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CoC Upgrade Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #e8b84b;
+      --gold-dim: #a07828;
+      --gold-glow: rgba(232,184,75,0.18);
+      --red: #c0392b;
+      --bg: #0e0c09;
+      --bg2: #161310;
+      --bg3: #1e1a14;
+      --bg4: #252018;
+      --border: rgba(232,184,75,0.18);
+      --border-bright: rgba(232,184,75,0.45);
+      --text: #f0e6cc;
+      --text-dim: #9e8e6e;
+      --text-muted: #5e5040;
+      --green: #4caf50;
+      --blue: #4a9eda;
+      --purple: #9c6cce;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(232,184,75,0.06) 0%, transparent 70%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23e8b84b' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      padding: 52px 0 36px;
+      position: relative;
+    }
+
+    .crest {
+      font-size: 48px;
+      line-height: 1;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 12px rgba(232,184,75,0.5));
+    }
+
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: clamp(22px, 5vw, 36px);
+      font-weight: 700;
+      color: var(--gold);
+      text-shadow: 0 0 30px rgba(232,184,75,0.4), 0 2px 4px rgba(0,0,0,0.8);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 8px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      margin: 20px auto 0;
+    }
+
+    /* Search box */
+    .search-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .search-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .search-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .search-row input {
+      flex: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      letter-spacing: 0.06em;
+    }
+
+    .search-row input::placeholder { color: var(--text-muted); }
+
+    .search-row input:focus {
+      border-color: var(--gold-dim);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #b8941e, #e8b84b);
+      border: none;
+      border-radius: 8px;
+      padding: 12px 24px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1a1200;
+      cursor: pointer;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Error / status */
+    .status-msg {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 12px;
+    }
+
+    .status-error {
+      background: rgba(192,57,43,0.15);
+      border: 1px solid rgba(192,57,43,0.35);
+      color: #e87a6a;
+    }
+
+    .status-loading {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid var(--border-bright);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result card */
+    .result-wrap { animation: fadeUp 0.4s ease both; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .player-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .player-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .player-head {
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .avatar {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: var(--bg4);
+      border: 2px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+      flex-shrink: 0;
+      text-shadow: 0 0 8px var(--gold-glow);
+    }
+
+    .player-name {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .player-tag {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    .player-meta {
+      margin-top: 6px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 3px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .badge-th { background: rgba(74,158,218,0.15); border: 1px solid rgba(74,158,218,0.3); color: #6ab8ee; }
+    .badge-clan { background: rgba(76,175,80,0.12); border: 1px solid rgba(76,175,80,0.25); color: #81c784; }
+    .badge-level { background: rgba(232,184,75,0.1); border: 1px solid var(--border); color: var(--gold); }
+
+    /* Overall bar */
+    .overall-section {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 10px;
+    }
+
+    .bar-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+
+    .bar-pct {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 22px;
+      color: var(--gold);
+      text-shadow: 0 0 16px rgba(232,184,75,0.4);
+    }
+
+    .bar-track {
+      height: 18px;
+      background: var(--bg4);
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      position: relative;
+      transition: width 1s cubic-bezier(0.4,0,0.2,1);
+      background: linear-gradient(90deg, #a07828, #e8b84b, #fff0a0, #e8b84b);
+      background-size: 200% 100%;
+      animation: shimmer 2.5s linear infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    /* Section grid */
+    .sections {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0;
+    }
+
+    .sec {
+      padding: 20px 24px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .sec:last-child { border-right: none; }
+    .sec:hover { background: var(--bg3); }
+
+    .sec-icon { font-size: 22px; margin-bottom: 8px; }
+    .sec-name {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .sec-pct {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .sec-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .mini-bar { height: 4px; background: var(--bg4); border-radius: 999px; margin-top: 10px; overflow: hidden; }
+    .mini-fill { height: 100%; border-radius: 999px; transition: width 1s cubic-bezier(0.4,0,0.2,1); }
+
+    /* Troops table */
+    .troops-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .troops-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+    }
+
+    .card-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      padding: 5px 14px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: transparent;
+      transition: all 0.15s;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    .tab.active {
+      background: var(--bg3);
+      border-color: var(--border-bright);
+      color: var(--gold);
+    }
+
+    .troops-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1px;
+      background: var(--border);
+    }
+
+    .troop-row {
+      background: var(--bg2);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.1s;
+    }
+
+    .troop-row:hover { background: var(--bg3); }
+
+    .troop-name {
+      flex: 1;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .troop-levels {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .troop-levels .cur { color: var(--gold); }
+    .troop-levels .max { color: var(--text-muted); }
+
+    .troop-pip {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .pip-max { background: var(--green); box-shadow: 0 0 6px rgba(76,175,80,0.6); }
+    .pip-high { background: var(--gold); box-shadow: 0 0 6px rgba(232,184,75,0.4); }
+    .pip-mid { background: var(--blue); }
+    .pip-low { background: var(--text-muted); }
+
+    .empty-state {
+      padding: 32px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Tab panels */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+
+    footer a { color: var(--gold-dim); text-decoration: none; }
+    footer a:hover { color: var(--gold); }
+
+    @media (max-width: 480px) {
+      .search-row { flex-direction: column; }
+      .player-head { flex-direction: column; text-align: center; }
+      .player-meta { justify-content: center; }
+      .sections { grid-template-columns: 1fr 1fr; }
+      .sec:nth-child(2) { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="crest">⚔️</div>
+    <h1>CoC Upgrade Tracker</h1>
+    <p class="subtitle">Clash of Clans · Progress Analyzer</p>
+    <div class="divider"></div>
+  </header>
+
+  <!-- Search -->
+  <div class="search-card">
+    <div class="search-label">Enter Player Tag</div>
+    <div class="search-row">
+      <input type="text" id="tagInput" placeholder="#ABC123XYZ  —  your player tag" autocomplete="off" spellcheck="false" />
+      <button class="btn" id="searchBtn" onclick="lookup()">Search</button>
+    </div>
+    <div id="statusMsg"></div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultArea"></div>
+
+  <footer>
+    This site is not affiliated with Supercell.<br>
+    Data from the official <a href="https://developer.clashofclans.com" target="_blank">Clash of Clans API</a>.
+  </footer>
+
+</div>
+
+<script>
+  // ── Helpers ──────────────────────────────────────────────────────────────
+  function pct(cur, max) {
+    return max > 0 ? Math.round((cur / max) * 100) : 0;
+  }
+
+  function calcSection(items) {
+    if (!items || items.length === 0) return { cur: 0, max: 0, pct: 0, count: 0, items: [] };
+    let cur = 0, max = 0;
+    items.forEach(i => {
+      cur += (i.level || 0);
+      max += (i.maxLevel || i.level || 0);
+    });
+    return { cur, max, pct: pct(cur, max), count: items.length, items };
+  }
+
+  function pipClass(level, maxLevel) {
+    const p = pct(level, maxLevel);
+    if (p >= 100) return 'pip-max';
+    if (p >= 75)  return 'pip-high';
+    if (p >= 40)  return 'pip-mid';
+    return 'pip-low';
+  }
+
+  function initials(name) {
+    return (name || '??').replace(/[^A-Za-z0-9]/g, '').slice(0, 2).toUpperCase() || '??';
+  }
+
+  function setStatus(html, type) {
+    const el = document.getElementById('statusMsg');
+    el.innerHTML = html ? `<div class="status-msg status-${type}">${html}</div>` : '';
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderTroopGrid(items, containerId) {
+    const container = document.getElementById(containerId);
+    if (!items || items.length === 0) {
+      container.innerHTML = '<div class="empty-state">No items found for this village.</div>';
+      return;
+    }
+    const sorted = [...items].sort((a, b) => pct(b.level, b.maxLevel) - pct(a.level, a.maxLevel));
+    container.innerHTML = sorted.map(t => {
+      const p = pct(t.level, t.maxLevel);
+      return `
+        <div class="troop-row">
+          <div class="troop-pip ${pipClass(t.level, t.maxLevel)}"></div>
+          <div class="troop-name" title="${t.name}">${t.name}</div>
+          <div class="troop-levels">
+            <span class="cur">${t.level}</span><span class="max"> / ${t.maxLevel}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  }
+
+  function renderResult(data) {
+    const homeTroops  = calcSection((data.troops  || []).filter(t => t.village === 'home'));
+    const homeSpells  = calcSection((data.spells  || []).filter(s => s.village === 'home'));
+    const homeHeroes  = calcSection((data.heroes  || []).filter(h => h.village === 'home'));
+    const builderTroops = calcSection((data.troops || []).filter(t => t.village === 'builderBase'));
+
+    const allCur = homeTroops.cur + homeSpells.cur + homeHeroes.cur;
+    const allMax = homeTroops.max + homeSpells.max + homeHeroes.max;
+    const overall = pct(allCur, allMax);
+
+    const clanName = data.clan ? data.clan.name : 'No Clan';
+
+    document.getElementById('resultArea').innerHTML = `
+      <div class="result-wrap">
+        <!-- Player card -->
+        <div class="player-card">
+          <div class="player-head">
+            <div class="avatar">${initials(data.name)}</div>
+            <div>
+              <div class="player-name">${data.name || 'Unknown'}</div>
+              <div class="player-tag">${data.tag || ''}</div>
+              <div class="player-meta">
+                <span class="badge badge-th">TH ${data.townHallLevel || '?'}</span>
+                <span class="badge badge-level">Level ${data.expLevel || '?'}</span>
+                <span class="badge badge-clan">🏰 ${clanName}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Overall bar -->
+          <div class="overall-section">
+            <div class="bar-label-row">
+              <span class="bar-title">Overall Upgrade Progress (Home Village)</span>
+              <span class="bar-pct" id="overallPct">0%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" id="overallFill" style="width:0%"></div>
+            </div>
+            <div style="margin-top:8px; font-size:12px; color:var(--text-muted);">
+              ${allCur.toLocaleString()} / ${allMax.toLocaleString()} total levels upgraded
+            </div>
+          </div>
+
+          <!-- Section breakdown -->
+          <div class="sections">
+            ${renderSec('⚔️', 'Troops', homeTroops, '#e8b84b')}
+            ${renderSec('🧪', 'Spells', homeSpells, '#9c6cce')}
+            ${renderSec('🦸', 'Heroes', homeHeroes, '#4caf50')}
+            ${renderSec('🔨', 'Builder', builderTroops, '#4a9eda')}
+          </div>
+        </div>
+
+        <!-- Item breakdown -->
+        <div class="troops-card">
+          <div class="card-header">
+            <span>Item Breakdown</span>
+            <div class="tabs">
+              <button class="tab active" data-tab="troops" onclick="switchTab('troops')">Troops</button>
+              <button class="tab" data-tab="spells" onclick="switchTab('spells')">Spells</button>
+              <button class="tab" data-tab="heroes" onclick="switchTab('heroes')">Heroes</button>
+              <button class="tab" data-tab="builder" onclick="switchTab('builder')">Builder</button>
+            </div>
+          </div>
+          <div id="panel-troops" class="tab-panel active">
+            <div class="troops-grid" id="grid-troops"></div>
+          </div>
+          <div id="panel-spells" class="tab-panel">
+            <div class="troops-grid" id="grid-spells"></div>
+          </div>
+          <div id="panel-heroes" class="tab-panel">
+            <div class="troops-grid" id="grid-heroes"></div>
+          </div>
+          <div id="panel-builder" class="tab-panel">
+            <div class="troops-grid" id="grid-builder"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Animate bars after DOM is ready
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.getElementById('overallFill').style.width = overall + '%';
+        document.getElementById('overallPct').textContent = overall + '%';
+      }, 80);
+    });
+
+    renderTroopGrid(homeTroops.items, 'grid-troops');
+    renderTroopGrid(homeSpells.items, 'grid-spells');
+    renderTroopGrid(homeHeroes.items, 'grid-heroes');
+    renderTroopGrid(builderTroops.items, 'grid-builder');
+  }
+
+  function renderSec(icon, label, s, color) {
+    return `
+      <div class="sec">
+        <div class="sec-icon">${icon}</div>
+        <div class="sec-name">${label}</div>
+        <div class="sec-pct" style="color:${color}">${s.pct}%</div>
+        <div class="sec-sub">${s.cur} / ${s.max} levels · ${s.count} items</div>
+        <div class="mini-bar"><div class="mini-fill" style="width:${s.pct}%;background:${color}"></div></div>
+      </div>`;
+  }
+
+  // ── API call ──────────────────────────────────────────────────────────────
+  async function lookup() {
+    const raw = document.getElementById('tagInput').value.trim();
+    if (!raw) {
+      setStatus('Please enter a player tag (e.g. #ABC123XYZ).', 'error');
+      return;
+    }
+
+    const tag = raw.startsWith('#') ? raw.slice(1) : raw;
+
+    document.getElementById('searchBtn').disabled = true;
+    document.getElementById('resultArea').innerHTML = '';
+    setStatus('<div class="spinner"></div> Looking up player…', 'loading');
+
+    try {
+      const res = await fetch(`/api/player?tag=${encodeURIComponent(tag)}`);
+      const data = await res.json();
+
+      if (!res.ok) {
+        const msg = data.error || data.message || `Error ${res.status}`;
+        setStatus(`❌ ${msg}`, 'error');
+        return;
+      }
+
+      setStatus('', '');
+      renderResult(data);
+    } catch (err) {
+      setStatus(`❌ Network error: ${err.message}`, 'error');
+    } finally {
+      document.getElementById('searchBtn').disabled = false;
+    }
+  }
+
+  // Enter key support
+  document.getElementById('tagInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') lookup();
+  });
+</script>
+</body>
+</html>
